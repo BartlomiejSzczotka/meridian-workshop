@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(netstat -aon)",
+      "Bash(findstr \":8001 \")",
+      "Bash(findstr \"LISTENING\")",
+      "Bash(taskkill /F /PID 29500)",
+      "Bash(uv run:*)",
+      "Bash(curl -s \"http://localhost:8001/api/reports/quarterly?warehouse=London\")",
+      "Bash(curl -s \"http://localhost:8001/api/reports/quarterly\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('All:', sum\\(q['total_orders'] for q in d\\), 'orders'\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('London:', sum\\(q['total_orders'] for q in d\\), 'orders'\\)\")",
+      "Bash(python3 -c \"import json; orders=json.load\\(open\\('data/orders.json'\\)\\); warehouses=set\\(o.get\\('warehouse',''\\) for o in orders\\); print\\('Warehouse values:', warehouses\\)\")",
+      "Bash(curl -s \"http://localhost:8001/api/reports/quarterly?warehouse=Tokyo\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('Tokyo orders:', sum\\(q['total_orders'] for q in d\\)\\)\")",
+      "Bash(taskkill:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('Tokyo:', sum\\(q['total_orders'] for q in d\\), 'orders'\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('OK - Tokyo:', sum\\(q['total_orders'] for q in d\\), 'orders'\\)\")",
+      "Bash(curl -s \"http://localhost:8001/api/reports/monthly-trends?month=2025-01\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('Jan 2025:', len\\(d\\), 'months,', sum\\(m['order_count'] for m in d\\), 'orders'\\)\")"
+    ]
+  }
+}

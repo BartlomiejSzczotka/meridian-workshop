@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_fill_form",
+      "Bash(npx playwright *)",
+      "Bash(start \"c:\\\\Users\\\\bartlomiej.szczotka\\\\projects\\\\meridian-workshop\\\\proposal\\\\architecture.html\")",
+      "Bash(git worktree *)",
+      "Read(//c/Users/bartlomiej.szczotka/projects/meridian-dark-mode/client/src/**)",
+      "Read(//c/Users/bartlomiej.szczotka/projects/meridian-dark-mode/client/**)",
+      "Bash(VITE_PORT=3001 npx vite --port 3001)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\bartlomiej.szczotka\\projects\\meridian-dark-mode\\client\\src"
+    ]
+  }
+}

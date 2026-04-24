@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Components — Current-State Architecture</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.025em;
+  }
+
+  .page-header p {
+    color: #64748b;
+    margin-top: 0.5rem;
+    font-size: 0.938rem;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 9999px;
+    padding: 0.25rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+  }
+
+  /* Diagram */
+  .diagram {
+    max-width: 960px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+
+  .layer {
+    width: 100%;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    position: relative;
+  }
+
+  .connector-down {
+    width: 2px;
+    height: 32px;
+    background: #cbd5e1;
+    margin: 0 auto;
+  }
+
+  .connector-row {
+    width: 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    height: 32px;
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .connector-row::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: #cbd5e1;
+  }
+
+  .connector-row .dot {
+    width: 8px;
+    height: 8px;
+    background: #94a3b8;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .box {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    flex: 1;
+    max-width: 260px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+
+  .box:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+  .box.wide { max-width: 100%; width: 100%; }
+
+  .box-label {
+    font-size: 0.688rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  .box-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+  }
+
+  .box-subtitle {
+    font-size: 0.813rem;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .chip {
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Color themes */
+  .theme-blue .box-label { color: #2563eb; }
+  .theme-blue { border-color: #bfdbfe; }
+
+  .theme-green .box-label { color: #059669; }
+  .theme-green { border-color: #a7f3d0; }
+
+  .theme-amber .box-label { color: #d97706; }
+  .theme-amber { border-color: #fde68a; }
+
+  .theme-purple .box-label { color: #7c3aed; }
+  .theme-purple { border-color: #ddd6fe; }
+
+  .theme-slate .box-label { color: #475569; }
+  .theme-slate { border-color: #cbd5e1; }
+
+  /* Details section */
+  .details {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .detail-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+
+  .detail-card h3 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .detail-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .detail-list li {
+    font-size: 0.813rem;
+    color: #334155;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .detail-list li::before {
+    content: '→';
+    color: #94a3b8;
+    flex-shrink: 0;
+    margin-top: 0.05em;
+  }
+
+  .detail-list .mono {
+    font-family: 'Monaco', 'Courier New', monospace;
+    font-size: 0.75rem;
+    background: #f8fafc;
+    padding: 0.1rem 0.375rem;
+    border-radius: 3px;
+    color: #2563eb;
+  }
+
+  .api-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .api-table th {
+    text-align: left;
+    font-size: 0.688rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .api-table td {
+    padding: 0.375rem 0.5rem;
+    color: #334155;
+    border-bottom: 1px solid #f8fafc;
+    vertical-align: top;
+  }
+
+  .api-table tr:last-child td { border-bottom: none; }
+
+  .method {
+    display: inline-block;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.688rem;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  .method.get { background: #d1fae5; color: #065f46; }
+  .method.post { background: #dbeafe; color: #1e40af; }
+
+  .section-title {
+    max-width: 960px;
+    margin: 0 auto 1rem;
+    font-size: 0.813rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+  }
+
+  footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Meridian Components — Current-State Architecture</h1>
+  <p>Inventory Management System · Delivered by engagement team</p>
+  <span class="tag">April 2026</span>
+</div>
+
+<!-- Architecture Diagram -->
+<p class="section-title">System Overview</p>
+<div class="diagram">
+
+  <!-- Browser layer -->
+  <div class="layer">
+    <div class="box wide theme-blue">
+      <div class="box-label">Client · Browser</div>
+      <div class="box-title">Vue 3 Single-Page Application</div>
+      <div class="box-subtitle">Vite dev server · localhost:3000 · served as static bundle in production</div>
+      <div class="chips">
+        <span class="chip">Vue 3 (Composition API)</span>
+        <span class="chip">Vue Router 4</span>
+        <span class="chip">Axios</span>
+        <span class="chip">Vite</span>
+        <span class="chip">CSS (scoped)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- Views layer -->
+  <div class="layer">
+    <div class="box theme-blue">
+      <div class="box-label">Views (Pages)</div>
+      <div class="chips">
+        <span class="chip">Dashboard /</span>
+        <span class="chip">Inventory</span>
+        <span class="chip">Orders</span>
+        <span class="chip">Finance</span>
+        <span class="chip">Demand</span>
+        <span class="chip">Reports</span>
+        <span class="chip">Restocking ✨</span>
+      </div>
+    </div>
+    <div class="box theme-blue">
+      <div class="box-label">Shared Components</div>
+      <div class="chips">
+        <span class="chip">FilterBar</span>
+        <span class="chip">LanguageSwitcher</span>
+        <span class="chip">ProfileMenu</span>
+        <span class="chip">TasksModal</span>
+        <span class="chip">PurchaseOrderModal ✨</span>
+        <span class="chip">BacklogDetailModal</span>
+        <span class="chip">InventoryDetailModal</span>
+      </div>
+    </div>
+    <div class="box theme-blue">
+      <div class="box-label">Composables</div>
+      <div class="chips">
+        <span class="chip">useFilters</span>
+        <span class="chip">useI18n</span>
+        <span class="chip">useAuth</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- API client layer -->
+  <div class="layer">
+    <div class="box wide theme-purple">
+      <div class="box-label">API Client · api.js</div>
+      <div class="box-title">Axios HTTP Client</div>
+      <div class="box-subtitle">Base URL: http://localhost:8001/api · No auth (demo)</div>
+      <div class="chips">
+        <span class="chip">getInventory</span>
+        <span class="chip">getOrders</span>
+        <span class="chip">getDemandForecasts</span>
+        <span class="chip">getBacklog</span>
+        <span class="chip">getReports</span>
+        <span class="chip">createPurchaseOrder ✨</span>
+        <span class="chip">getPurchaseOrderByBacklogItem ✨</span>
+        <span class="chip">getTasks</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- Backend layer -->
+  <div class="layer">
+    <div class="box wide theme-green">
+      <div class="box-label">Server · Python · localhost:8001</div>
+      <div class="box-title">FastAPI Application</div>
+      <div class="box-subtitle">Uvicorn ASGI · CORS open (dev) · Pydantic validation · In-memory data</div>
+      <div class="chips">
+        <span class="chip">FastAPI</span>
+        <span class="chip">Uvicorn</span>
+        <span class="chip">Pydantic v2</span>
+        <span class="chip">uv (package manager)</span>
+        <span class="chip">Python 3.11+</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- Data layer -->
+  <div class="layer">
+    <div class="box theme-amber">
+      <div class="box-label">Data · JSON Files</div>
+      <div class="chips">
+        <span class="chip">inventory.json · 32 items</span>
+        <span class="chip">orders.json · 250 orders</span>
+        <span class="chip">demand_forecasts.json · 9</span>
+        <span class="chip">backlog_items.json · 4</span>
+        <span class="chip">purchase_orders.json ✨</span>
+        <span class="chip">spending.json</span>
+        <span class="chip">transactions.json</span>
+      </div>
+    </div>
+    <div class="box theme-slate">
+      <div class="box-label">Tooling</div>
+      <div class="chips">
+        <span class="chip">Playwright (e2e tests)</span>
+        <span class="chip">pytest (backend tests)</span>
+        <span class="chip">MCP · Playwright server</span>
+        <span class="chip">MCP · GitHub server</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Detail cards -->
+<p class="section-title">API Endpoints</p>
+<div class="details">
+
+  <div class="detail-card">
+    <h3>Inventory & Orders</h3>
+    <table class="api-table">
+      <tr><th>Method</th><th>Path</th></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/inventory</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/inventory/{id}</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/orders</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/orders/{id}</span></td></tr>
+    </table>
+  </div>
+
+  <div class="detail-card">
+    <h3>Analytics & Demand</h3>
+    <table class="api-table">
+      <tr><th>Method</th><th>Path</th></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/demand</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/dashboard/summary</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/spending/summary</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/spending/monthly</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/spending/categories</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/spending/transactions</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/reports/quarterly</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/reports/monthly-trends</span></td></tr>
+    </table>
+  </div>
+
+  <div class="detail-card">
+    <h3>Restocking ✨ New</h3>
+    <table class="api-table">
+      <tr><th>Method</th><th>Path</th></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/backlog</span></td></tr>
+      <tr><td><span class="method post">POST</span></td><td><span class="mono">/api/purchase-orders</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/purchase-orders/{id}</span></td></tr>
+      <tr><td><span class="method get">GET</span></td><td><span class="mono">/api/tasks</span></td></tr>
+    </table>
+  </div>
+
+  <div class="detail-card">
+    <h3>Frontend Route Map</h3>
+    <ul class="detail-list">
+      <li><span class="mono">/</span> — Dashboard (KPIs, order health)</li>
+      <li><span class="mono">/inventory</span> — Stock levels, 32 SKUs</li>
+      <li><span class="mono">/orders</span> — Order list &amp; status</li>
+      <li><span class="mono">/spending</span> — Finance &amp; spending</li>
+      <li><span class="mono">/demand</span> — Demand forecasts</li>
+      <li><span class="mono">/reports</span> — Quarterly &amp; monthly reports</li>
+      <li><span class="mono">/restocking</span> — PO recommendations ✨</li>
+    </ul>
+  </div>
+
+  <div class="detail-card">
+    <h3>Data Flow</h3>
+    <ul class="detail-list">
+      <li>JSON files loaded into memory at server startup</li>
+      <li>No database — all filtering done in Python at request time</li>
+      <li>Purchase orders persist in-memory (reset on server restart)</li>
+      <li>Filters (warehouse, category, month) applied server-side via query params</li>
+      <li>Global UI filters (FilterBar) shared via <span class="mono">useFilters</span> composable singleton</li>
+      <li>i18n handled client-side via <span class="mono">useI18n</span> composable (en / ja)</li>
+    </ul>
+  </div>
+
+  <div class="detail-card">
+    <h3>Known Constraints</h3>
+    <ul class="detail-list">
+      <li>No authentication — all endpoints public (demo only)</li>
+      <li>No database persistence — data resets on server restart</li>
+      <li>CORS allows all origins — must be locked down for production</li>
+      <li>Warehouses hard-coded: San Francisco, London, Tokyo</li>
+      <li>No pagination on any endpoint — full dataset returned</li>
+      <li>Budget ceiling computed client-side only — not enforced by API</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  Generated by engagement team · Meridian Components Modernization · April 2026 &nbsp;·&nbsp; ✨ = added during this engagement
+</footer>
+
+</body>
+</html>
